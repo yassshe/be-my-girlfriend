@@ -196,7 +196,7 @@ const CONFIG = {
   ],
   finalRequest: "Maukah kamu menjadi pacar aku sayangg?",
   successText: "Alhamdulillah mulai hari ini, kita akhirnya official yaa.",
-  needTimeText: "Gapapa kalau sayangg butuh waktu. Aku tetap nunggu kamuu."
+  needTimeText: "Sedihh sayangg nolak akuu. :(."
 };
 /* ======================= */
 
@@ -296,7 +296,7 @@ function showFinalPrompt(){
   row.style.marginTop='12px';
   row.innerHTML = `
     <button class="btn btn-pulse" id="yesBtn">💙 Ya, aku mau sayangg</button>
-    <button class="btn ghost" id="timeBtn">🤍 Aku butuh waktu sayangg</button>
+    <button class="btn ghost" id="timeBtn">🤍 Aku nolak sayangg</button>
   `;
   screenInner.appendChild(row);
 
@@ -549,3 +549,4 @@ setInterval(()=> spawnLove(), 900);
 </script>
 </body>
 </html>
+
