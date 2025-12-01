@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sistem Khusus — Untuk Sayangg</title>
+<style>
+  :root{
+    --bg:#071029;
+    --panel:#0f1724;
+    --accent:#6ee7b7;
+    --accent-2:#60a5fa;
+    --muted:#94a3b8;
+    --glass: rgba(255,255,255,0.035);
+    --pink:#ff6ec7;
+    --soft:#bdecd6;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+
+  html,body{
+    height:100%;
+    margin:0;
+    background:linear-gradient(180deg,#071029 0%, #071a2b 60%);
+    color:#e6eef8;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+  }
+
+  .wrap{min-height:100%;display:flex;align-items:center;justify-content:center;padding:28px;}
+  .card{
+    width:100%;
+    max-width:760px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:14px;
+    box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    padding:26px;
+    border:1px solid rgba(255,255,255,0.03);
+    position:relative;
+    overflow:hidden;
+  }
+
+  header{display:flex;gap:12px;align-items:center;margin-bottom:18px}
+  .logo {
+    width:56px;height:56px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    display:flex;align-items:center;justify-content:center;color:#042027;font-weight:800;font-size:18px;
+    box-shadow: 0 6px 18px rgba(100,200,170,0.08);
+  }
+  h1{margin:0;font-size:18px}
+  p.sub{margin:0;color:var(--muted);font-size:13px}
+
+  .center{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:22px 12px}
+  .big { font-size:20px; line-height:1.4; margin-bottom:10px; }
+
+  .muted{color:var(--muted);font-size:14px}
+  .btn-row{display:flex;gap:12px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+
+  button.btn{
+    padding:12px 18px;border-radius:10px;border:0;cursor:pointer;font-weight:700;font-size:15px;
+    background:var(--accent);color:#042027;box-shadow: 0 8px 18px rgba(109,231,183,0.08);
+    transition: transform .22s ease, box-shadow .22s ease;
+  }
+  button.btn:hover{ transform: scale(1.06); box-shadow: 0 12px 28px rgba(109,231,183,0.12); }
+  button.btn:active{ transform: scale(0.98); }
+
+  button.ghost{
+    background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.04);
+  }
+
+  .screen{
+    margin-top:14px;background:rgba(255,255,255,0.01);padding:18px;border-radius:10px;border:1px solid rgba(255,255,255,0.02);
+    min-height:160px;display:flex;flex-direction:column;justify-content:center;
+  }
+
+  .code-line{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;color:var(--soft);margin:6px 0;white-space:pre-wrap;}
+  .loader{height:6px;background:rgba(255,255,255,0.03);border-radius:999px;overflow:hidden;margin-top:12px;}
+  .loader .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent-2));}
+  .typing{border-right:2px solid rgba(255,255,255,0.14);padding-right:6px;display:inline-block}
+
+  .confetti-canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9}
+  .footer{font-size:12px;color:var(--muted);text-align:center;margin-top:14px}
+
+  .response-box{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}
+  .result-msg{font-size:18px;font-weight:700;margin-top:6px}
+  .soft{color:var(--muted);font-size:14px}
+
+  /* fade-in utility */
+  .fade-in { opacity:0; transform: translateY(6px); animation:fadeIn .6s forwards; }
+  @keyframes fadeIn { to { opacity:1; transform:none; } }
+
+  /* Button pulse for yes */
+  .btn-pulse {
+    position:relative;
+    overflow:visible;
+  }
+  .btn-pulse::after{
+    content:'';
+    position:absolute;
+    left:50%; top:50%;
+    width:0; height:0; border-radius:50%;
+    transform:translate(-50%,-50%);
+    background: radial-gradient(circle, rgba(110,231,183,0.18) 0%, rgba(110,231,183,0.06) 40%, transparent 60%);
+    transition: width .4s ease, height .4s ease, opacity .4s ease;
+    opacity:0;
+    pointer-events:none;
+  }
+  .btn-pulse:hover::after{
+    width:220px; height:220px; opacity:1;
+  }
+
+  /* love falling */
+  .love {
+    position:fixed;
+    top:-40px;
+    pointer-events:none;
+    z-index:20;
+    will-change: transform, opacity;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45));
+  }
+
+  @keyframes loveFall {
+    0%{ transform: translateY(-10vh) rotate(0deg); opacity:1; }
+    100%{ transform: translateY(110vh) rotate(360deg); opacity:0; }
+  }
+
+  /* response input */
+  #responseArea { display:none; margin-top:14px;}
+  textarea#userMessage {
+    width:100%; min-height:96px; padding:12px; border-radius:10px; border:1px solid rgba(255,255,255,0.04);
+    background: rgba(255,255,255,0.02); color: #e6eef8; font-size:15px; resize:none;
+  }
+  #sendMessageBtn, #cancelBtn {
+    margin-top:10px; padding:12px 16px; border-radius:10px; border:0; cursor:pointer; font-weight:700;
+  }
+  #sendMessageBtn { background:var(--accent); color:#042027; box-shadow: 0 8px 18px rgba(109,231,183,0.08); width:100%; }
+  #cancelBtn { background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.03); width:100%; }
+
+  /* small screens */
+  @media (max-width:420px){
+    .card{padding:18px}
+    .logo{width:48px;height:48px;font-size:16px}
+    .big{font-size:18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" role="application" aria-labelledby="title">
+    <canvas class="confetti-canvas" id="confetti"></canvas>
+
+    <header>
+      <div class="logo">ILY</div>
+      <div>
+        <h1 id="title">Ilyas Isa Ramadhani — Computer Science</h1>
+        <p class="sub">Untuk: <strong id="targetName">Kamu</strong> · Versi: v1.0</p>
+      </div>
+    </header>
+
+    <div id="stage" class="center">
+      <div class="big" id="landingTitle">Selamat datang.</div>
+      <div class="muted">Halaman ini dibuat khusus untuk sayangg. Tekan <strong>Mulai</strong> kalau siap sayangg.</div>
+      <div class="btn-row" style="margin-top:14px">
+        <button class="btn btn-pulse" id="startBtn">Mulai</button>
+        <button class="btn ghost" id="exploreBtn">Apa ini sayangg?</button>
+      </div>
+    </div>
+
+    <div id="screenArea" class="screen" aria-live="polite" style="display:none;">
+      <div id="screenInner">
+        <!-- dynamic content -->
+      </div>
+    </div>
+
+    <div class="footer">Dibuat oleh <span style="color:var(--accent)">ilyas isa ramadhani</span> orang paling ganteng sedunia.</div>
+  </div>
+</div>
+
+<!-- optional: sfx (place bg.mp3 in same folder and uncomment in JS to enable) -->
+<script>
+/* =======================
+   CONFIG - EDIT TEXTS
+   ======================= */
+const CONFIG = {
+  targetName: "Putri Aulia",
+  landingGreeting: "Selamat datang sayangg nya aku.",
+  prefaceLines: [
+    "Aku mulai dari satu hal sederhana",
+    "Semakin aku kenal kamu, semakin banyak hal yang aku rasakan",
+    "Semua tentangmu, suaramu, senyummu, cara kamu cerita selalu tinggal di kepala aku",
+    "Dan perasaan itu, terus tumbuh seiring waktu."
+  ],
+  confessionText: [
+    "Dari semua yang aku rasain, ada satu hal yang paling jelas:",
+    "Aku sayang sama kamu.",
+    "Aku ingin jadi tempat pulangmu, bukan hanya opsi.",
+    "Aku ingin jalanin ini bareng, pelan-pelan, dan jujur."
+  ],
+  finalRequest: "Maukah kamu menjadi pacar aku sayangg?",
+  successText: "Alhamdulillah mulai hari ini, kita akhirnya official yaa.",
+  needTimeText: "Gapapa kalau sayangg butuh waktu. Aku tetap nunggu kamuu."
+};
+/* ======================= */
+
+document.getElementById('targetName').innerText = CONFIG.targetName;
+document.querySelector('.big').innerText = CONFIG.landingGreeting;
+
+const startBtn = document.getElementById('startBtn');
+const exploreBtn = document.getElementById('exploreBtn');
+const stage = document.getElementById('stage');
+const screen = document.getElementById('screenArea');
+const screenInner = document.getElementById('screenInner');
+
+startBtn.addEventListener('click', startSequence);
+exploreBtn.addEventListener('click', showAbout);
+
+/* -----------------------
+   Typing + Sequence Logic
+   ----------------------- */
+function showAbout(){
+  stage.style.display = 'none';
+  screen.style.display = 'block';
+  screenInner.innerHTML = `
+    <div class="code-line fade-in">Halaman ini khusus untuk sayanggkuu ${escapeHtml(CONFIG.targetName)} </div>
+    <div class="muted" style="margin-top:8px">Penasaran lihat isinya sayangg? lanjut aja yaa.</div>
+    <div style="margin-top:12px" class="btn-row">
+      <button class="btn" id="continueBtn">Lanjut</button>
+      <button class="btn ghost" id="backBtn">Kembali</button>
+    </div>
+  `;
+  document.getElementById('continueBtn').onclick = startSequence;
+  document.getElementById('backBtn').onclick = ()=>{ screen.style.display='none'; stage.style.display='flex'; screenInner.innerHTML=''; }
+}
+
+function startSequence(){
+  stage.style.display = 'none';
+  screen.style.display = 'block';
+  screenInner.innerHTML = '';
+  runPreface(0);
+}
+
+function runPreface(i){
+  if(i >= CONFIG.prefaceLines.length){
+    runLoader(()=>runConfession(0));
+    return;
+  }
+  const line = CONFIG.prefaceLines[i];
+  const div = document.createElement('div');
+  div.className='code-line typing fade-in';
+  screenInner.appendChild(div);
+  typeText(div, line, 30, ()=> {
+    div.classList.remove('typing');
+    runPreface(i+1);
+  });
+}
+
+function runLoader(next){
+  const loader = document.createElement('div');
+  loader.className='loader fade-in';
+  loader.innerHTML = '<div class="bar"></div>';
+  screenInner.appendChild(loader);
+  const bar = loader.querySelector('.bar');
+  let width = 0;
+  const id = setInterval(()=>{
+    width += Math.random()*12;
+    bar.style.width = Math.min(width,100)+'%';
+    if(width>=100){
+      clearInterval(id);
+      setTimeout(next,500);
+    }
+  },180);
+}
+
+function runConfession(i){
+  if(i >= CONFIG.confessionText.length){
+    showFinalPrompt();
+    return;
+  }
+  const text = CONFIG.confessionText[i];
+  const div = document.createElement('div');
+  div.className='code-line typing fade-in';
+  screenInner.appendChild(div);
+  typeText(div, text, 26, ()=> {
+    div.classList.remove('typing');
+    setTimeout(()=>runConfession(i+1), 400);
+  });
+}
+
+function showFinalPrompt(){
+  const ask = document.createElement('div');
+  ask.className='code-line fade-in';
+  ask.style.marginTop='8px';
+  ask.innerHTML = `<strong style="color:var(--accent)">${escapeHtml(CONFIG.finalRequest)}</strong>`;
+  screenInner.appendChild(ask);
+
+  const row = document.createElement('div');
+  row.className='btn-row fade-in';
+  row.style.marginTop='12px';
+  row.innerHTML = `
+    <button class="btn btn-pulse" id="yesBtn">💙 Ya, aku mau sayangg</button>
+    <button class="btn ghost" id="timeBtn">🤍 Aku butuh waktu sayangg</button>
+  `;
+  screenInner.appendChild(row);
+
+  document.getElementById('yesBtn').onclick = handleYes;
+  document.getElementById('timeBtn').onclick = handleNeedTime;
+}
+
+/* -----------------------
+   Final actions & response input
+   ----------------------- */
+
+function handleYes(){
+  // spawn visual effects
+  spawnConfetti();
+  spawnLoveRainBatch();
+
+  // clear area and show input to let dia ngetik
+  screenInner.innerHTML = '';
+  const sm = document.createElement('div');
+  sm.className='center fade-in';
+  sm.innerHTML = `
+    <div style="font-size:22px;font-weight:800;color:var(--accent)">Yeayyy 💙</div>
+    <div class="muted" style="margin-top:8px">${escapeHtml(CONFIG.successText)}</div>
+    <div style="margin-top:12px" class="soft">Sayangg bolee tulis pesan apapun di bawah ya, terus nanti kirim ke aku yaa.</div>
+  `;
+  screenInner.appendChild(sm);
+
+  // response input
+  const resp = document.createElement('div');
+  resp.id = 'responseArea';
+  resp.className = 'fade-in';
+  resp.innerHTML = `
+    <textarea id="userMessage" placeholder="Tulis apapun itu sayangg..."></textarea>
+    <button id="sendMessageBtn">Kirim Pesan</button>
+    <button id="cancelBtn">Tutup</button>
+    <div id="finalShow" style="display:none;margin-top:12px;"></div>
+  `;
+  screenInner.appendChild(resp);
+
+  // event listeners
+  document.getElementById('sendMessageBtn').onclick = sendResponseYes;
+  document.getElementById('cancelBtn').onclick = ()=> { screenInner.innerHTML = ''; showFinalPrompt(); };
+  resp.style.display = 'block';
+}
+
+function handleNeedTime(){
+  // spawn gentle love to show care
+  spawnLoveRainBatch(12);
+
+  screenInner.innerHTML = '';
+  const b = document.createElement('div');
+  b.className='center fade-in';
+  b.innerHTML = `
+    <div style="font-size:18px;font-weight:700">${escapeHtml(CONFIG.needTimeText)}</div>
+    <div class="muted" style="margin-top:8px">Sayangg bolee tulis apapun di bawah ya, terus nanti kirim ke aku yaa.</div>
+  `;
+  screenInner.appendChild(b);
+
+  const resp = document.createElement('div');
+  resp.id = 'responseArea';
+  resp.className = 'fade-in';
+  resp.innerHTML = `
+    <textarea id="userMessage" placeholder="Tulis apapun itu sayangg..."></textarea>
+    <button id="sendMessageBtn">Kirim Pesan</button>
+    <button id="cancelBtn">Tutup</button>
+    <div id="finalShow" style="display:none;margin-top:12px;"></div>
+  `;
+  screenInner.appendChild(resp);
+
+  document.getElementById('sendMessageBtn').onclick = sendResponseWait;
+  document.getElementById('cancelBtn').onclick = ()=> { screenInner.innerHTML = ''; showFinalPrompt(); };
+  resp.style.display = 'block';
+}
+
+/* send handlers */
+function sendResponseYes(){
+  const msg = document.getElementById('userMessage').value.trim();
+  if(!msg) return alert('Nda bisa ngirim kalau sayangg belum tulis disitu yaa 😊');
+
+  // show final message (her message)
+  const finalShow = document.getElementById('finalShow');
+  finalShow.style.display = 'block';
+  finalShow.innerHTML = `<div class="result-msg">Pesan nya:</div><div style="margin-top:8px;font-size:16px">“${escapeHtml(msg)}”</div>
+    <div style="margin-top:12px" class="soft">Makasii ya sayangg. Anything for you.</div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" id="copyBack">Salin terus kirim ke aku sayangg</button>
+      <button class="btn ghost" id="doneBtn">Selesai</button>
+    </div>
+  `;
+  document.getElementById('copyBack').onclick = ()=> copyToClipboard(msg);
+  document.getElementById('doneBtn').onclick = ()=> alert('Makasii sayanggkuu ❤️');
+  // small celebratory rain
+  spawnConfetti();
+  spawnLoveRainBatch(30);
+}
+
+function sendResponseWait(){
+  const msg = document.getElementById('userMessage').value.trim();
+  if(!msg) return alert('Nda bisa ngirim kalau sayangg belum tulis disitu yaa 😊');
+
+  const finalShow = document.getElementById('finalShow');
+  finalShow.style.display = 'block';
+  finalShow.innerHTML = `<div class="result-msg">Pesan nya:</div><div style="margin-top:8px;font-size:16px">“${escapeHtml(msg)}”</div>
+    <div style="margin-top:12px" class="soft">Makasii ya sayangg. I'm ready to wait for you.</div>
+    <div class="btn-row" style="margin-top:14px">
+      <button class="btn" id="copyBack">Salin terus kirim ke aku sayangg</button>
+      <button class="btn ghost" id="doneBtn">Selesai</button>
+    </div>
+  `;
+  document.getElementById('copyBack').onclick = ()=> copyToClipboard(msg);
+  document.getElementById('doneBtn').onclick = ()=> { screenInner.innerHTML=''; showFinalPrompt(); };
+}
+
+/* -----------------------
+   Helpers
+   ----------------------- */
+function typeText(el, text, speed=40, cb){
+  let i=0;
+  function step(){
+    if(i<=text.length){
+      el.textContent = text.slice(0,i);
+      i++;
+      setTimeout(step, speed + Math.random()*25);
+    } else { cb && cb(); }
+  }
+  step();
+}
+
+function escapeHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function copyToClipboard(text){
+  navigator.clipboard?.writeText(text).then(()=> {
+    alert('Teks disalin ke clipboard. Tinggal paste dan kirim ya sayangg.');
+  }).catch(()=> {
+    prompt('Salin manual teks berikut:', text);
+  });
+}
+
+/* -----------------------
+   Confetti (existing impl)
+   ----------------------- */
+(function(){
+  const canvas = document.getElementById('confetti');
+  const ctx = canvas.getContext('2d');
+  let W, H, confetti = [], active = false;
+
+  function resize(){ W = canvas.width = canvas.clientWidth; H = canvas.height = canvas.clientHeight; }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function random(min,max){ return Math.random()*(max-min)+min; }
+
+  function createConfettiPiece(){
+    return {
+      x: random(20, W-20),
+      y: random(-20, -100),
+      r: ~~random(6,12),
+      d: random(10, 30),
+      color: `hsl(${~~random(0,360)},70%,60%)`,
+      tilt: random(-15,15),
+      tiltAngleIncrement: random(0.03,0.12),
+      tiltAngle: 0,
+      vy: random(2,6),
+      vx: random(-1.5,1.5)
+    };
+  }
+
+  function spawnMany(n){
+    for(let i=0;i<n;i++) confetti.push(createConfettiPiece());
+    active = true;
+    if(!animating) animate();
+  }
+
+  let animating = false;
+  function animate(){
+    animating = true;
+    ctx.clearRect(0,0,W,H);
+    for(let i=0;i<confetti.length;i++){
+      const p = confetti[i];
+      p.tiltAngle += p.tiltAngleIncrement;
+      p.y += p.vy;
+      p.x += p.vx + Math.sin(p.tiltAngle)*0.7;
+      p.tilt = Math.sin(p.tiltAngle)*15;
+
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.ellipse(p.x + p.tilt, p.y, p.r, p.r*0.6, p.tilt*Math.PI/180, 0, Math.PI*2);
+      ctx.fill();
+
+      if(p.y > H+20){ confetti.splice(i,1); i--; }
+    }
+    if(confetti.length>0) requestAnimationFrame(animate);
+    else { animating=false; active=false; ctx.clearRect(0,0,W,H); }
+  }
+
+  window.spawnConfetti = function(){
+    spawnMany(80);
+  };
+})();
+
+/* -----------------------
+   LOVE RAIN implementation
+   ----------------------- */
+function spawnLove(){
+  const heart = document.createElement('div');
+  heart.className = 'love';
+  const hearts = ['💗','💕','💞','💖','💝'];
+  heart.innerText = hearts[Math.floor(Math.random()*hearts.length)];
+  // random left
+  heart.style.left = Math.random() * (window.innerWidth - 40) + 'px';
+  // random size
+  const size = Math.random() * 22 + 14;
+  heart.style.fontSize = size + 'px';
+  // random color tone
+  const colors = ['#ff8fa3','#ff6699','#ff4d88','#ff99cc','#ffc0d6'];
+  heart.style.color = colors[Math.floor(Math.random()*colors.length)];
+  // animation duration & delay
+  const dur = (3 + Math.random()*2.5).toFixed(2);
+  heart.style.animation = `loveFall ${dur}s linear forwards`;
+  // slight horizontal drift via transform
+  heart.style.transform = `translateY(-10vh) rotate(${Math.random()*40-20}deg)`;
+
+  document.body.appendChild(heart);
+  setTimeout(()=> { heart.remove(); }, (parseFloat(dur)*1000) + 600);
+}
+
+/* spawn multiple quickly (batch) */
+function spawnLoveRainBatch(count = 18, interval = 120) {
+  let i = 0;
+  const t = setInterval(()=>{
+    spawnLove();
+    i++;
+    if(i>=count) clearInterval(t);
+  }, interval);
+}
+
+/* Optionally run ambient slow rain (disabled by default)
+setInterval(()=> spawnLove(), 900);
+*/
+
+/* Optional background music:
+   Put a file named 'bg.mp3' in same folder and uncomment lines below
+*/
+// const bgAudio = new Audio('bg.mp3'); bgAudio.loop = true; bgAudio.volume = 0.18;
+// document.addEventListener('click', ()=> bgAudio.play(), {once:true});
+
+/* End of script */
+</script>
+</body>
+</html>
